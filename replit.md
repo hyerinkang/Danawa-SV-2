@@ -63,3 +63,28 @@ Preferred communication style: Simple, everyday language.
 - **Vite**: Frontend bundling with React plugin
 - **esbuild**: Server bundling for production
 - **Replit Plugins**: Runtime error overlay, cartographer, dev banner
+
+## Netlify Deployment
+
+### Configuration Files
+- **netlify.toml**: Build configuration for Netlify
+  - Build command: `npm run build`
+  - Publish directory: `dist/public`
+  - Functions directory: `netlify/functions`
+
+### Netlify Functions
+- **netlify/functions/radar.ts**: Serverless function for the `/api/radar` endpoint
+  - Handles domestic and export car sales data
+  - Returns sample data with surge scores
+
+### Deployment Steps
+1. Connect your GitHub repository to Netlify
+2. Netlify will auto-detect the `netlify.toml` configuration
+3. Build settings are already configured:
+   - Build command: `npm run build`
+   - Publish directory: `dist/public`
+4. Functions will be automatically deployed from `netlify/functions`
+
+### API Redirects
+- `/api/*` requests are redirected to `/.netlify/functions/:splat`
+- SPA routing is handled with fallback to `/index.html`
