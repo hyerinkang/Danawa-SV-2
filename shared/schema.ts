@@ -1,18 +1,45 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const nationSchema = z.enum(["domestic", "export"]);
+export type Nation = z.infer<typeof nationSchema>;
+
+export const radarModelSchema = z.object({
+  id: z.string(),
+  modelName: z.string(),
+  manufacturer: z.string().optional(),
+  nation: nationSchema,
+  month: z.string(),
+  sales: z.number(),
+  prevSales: z.number(),
+  momAbs: z.number(),
+  momPct: z.number(),
+  rank: z.number(),
+  prevRank: z.number().nullable(),
+  rankChange: z.number().nullable(),
+  score: z.number(),
+  danawaUrl: z.string(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export type RadarModel = z.infer<typeof radarModelSchema>;
+
+export const radarQuerySchema = z.object({
+  month: z.string().optional(),
+  nation: nationSchema.optional(),
+  minSales: z.number().optional(),
+  excludeNew: z.boolean().optional(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type RadarQuery = z.infer<typeof radarQuerySchema>;
+
+export const radarResponseSchema = z.object({
+  models: z.array(radarModelSchema),
+  month: z.string(),
+  nation: nationSchema,
+  lastUpdated: z.string().optional(),
+});
+
+export type RadarResponse = z.infer<typeof radarResponseSchema>;
+
+export const users = undefined;
+export type InsertUser = { username: string; password: string };
+export type User = { id: string; username: string; password: string };
